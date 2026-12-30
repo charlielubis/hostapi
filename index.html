@@ -1,0 +1,1271 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Charlie | Portfolio</title>
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Three.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<style>
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #080817;
+  color: #fff;
+  overflow-x: hidden;
+}
+
+:root {
+  --accent: #a855f7;
+  --blue: #3984ff;
+  --muted: #aaaac5;
+}
+
+/* NAVIGATION */
+
+.navbar {
+  height: 80px;
+  width: 100%;
+  padding: 0 8%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: fixed;
+  top: 0;
+  z-index: 100;
+  background: rgba(8, 8, 23, 0.85);
+  backdrop-filter: blur(15px);
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: white;
+  text-decoration: none;
+}
+
+.logo span {
+  color: var(--accent);
+}
+
+.nav-menu {
+  display: flex;
+  gap: 35px;
+  perspective: 800px;
+  transform-style: preserve-3d;
+}
+
+.nav-menu a {
+  color: #ddd;
+  text-decoration: none;
+  font-size: 14px;
+  transition: .35s;
+  transform-style: preserve-3d;
+}
+
+.nav-menu a:hover {
+  color: white;
+  transform: perspective(500px)
+             rotateY(18deg)
+             rotateX(-8deg)
+             translateZ(18px);
+  text-shadow: 0 5px 20px var(--accent);
+}
+
+.menu-toggle {
+  display: none;
+  border: none;
+  color: white;
+  background: transparent;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+/* HERO */
+
+.hero {
+  min-height: 750px;
+  padding: 150px 8% 90px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 75% 45%, #25205c 0%, transparent 40%),
+    #080817;
+}
+
+.hero-content {
+  width: 50%;
+  position: relative;
+  z-index: 2;
+}
+
+.subtitle {
+  color: #b77aff;
+  letter-spacing: 4px;
+  font-size: 12px;
+  font-weight: bold;
+  margin-bottom: 22px;
+}
+
+.hero h1 {
+  font-size: clamp(42px, 5vw, 75px);
+  line-height: 1.08;
+  font-weight: 900;
+  margin-bottom: 25px;
+}
+
+.hero h1 span,
+.section-heading h2 span {
+  background: linear-gradient(90deg, #a855f7, #3984ff);
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.hero-description {
+  max-width: 480px;
+  color: var(--muted);
+  line-height: 1.8;
+  margin-bottom: 35px;
+}
+
+/* 3D BUTTONS */
+
+.hero-buttons {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  perspective: 1000px;
+}
+
+.button-3d {
+  display: inline-block;
+  padding: 15px 27px;
+  text-decoration: none;
+  color: white;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  transition: transform .3s, box-shadow .3s;
+  transform-style: preserve-3d;
+  position: relative;
+}
+
+.button-3d.primary {
+  background: linear-gradient(135deg, #a855f7, #5141cf);
+  box-shadow: 0 8px 0 #39228e, 0 15px 25px #0008;
+}
+
+.button-3d.secondary {
+  border: 1px solid #a855f7;
+  background: rgba(168,85,247,.08);
+}
+
+.button-3d:hover {
+  transform: perspective(600px)
+             rotateY(-10deg)
+             rotateX(8deg)
+             translateY(-5px)
+             translateZ(15px);
+  box-shadow: 0 18px 35px #a855f755;
+}
+
+.button-3d:active {
+  transform: perspective(600px)
+             rotateX(5deg)
+             translateY(3px);
+}
+
+/* THREE.JS CAR */
+
+.three-container {
+  position: absolute;
+  right: 2%;
+  top: 100px;
+  width: 58%;
+  height: 580px;
+  perspective: 1000px;
+}
+
+#threeCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  outline: none;
+}
+
+.hero-label {
+  position: absolute;
+  bottom: 45px;
+  right: 8%;
+  color: #aaa;
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+
+.hero-label span {
+  color: var(--accent);
+}
+
+
+/* SCROLL REVEAL */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(35px);
+  transition: opacity .8s ease, transform .8s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ACTIVE MENU */
+
+.nav-menu a.active {
+  color: #b77aff;
+}
+
+
+/* GENERAL SECTIONS */
+
+.section {
+  padding: 110px 8%;
+}
+
+.section-heading {
+  text-align: center;
+  margin-bottom: 55px;
+}
+
+.section-heading h2 {
+  font-size: 45px;
+  font-weight: 900;
+}
+
+.glass-card {
+  background: rgba(255,255,255,.045);
+  border: 1px solid rgba(255,255,255,.09);
+  backdrop-filter: blur(15px);
+  border-radius: 18px;
+  box-shadow: 0 20px 50px #0004;
+}
+
+/* ABOUT */
+
+.about-card {
+  max-width: 850px;
+  padding: 45px;
+  margin: auto;
+  text-align: center;
+}
+
+.about-card h3 {
+  font-size: 25px;
+  margin-bottom: 20px;
+}
+
+.about-card p {
+  color: var(--muted);
+  line-height: 1.9;
+}
+
+/* SERVICES */
+
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+}
+
+.service-card {
+  padding: 35px;
+  transition: .4s;
+}
+
+.glass-card1 {
+  background: url("Delpiero.jpg") center/cover no-repeat;
+  backdrop-filter: blur(15px);
+  border-radius: 18px;
+  box-shadow: 0 20px 50px #0004;
+}
+.glass-card2 {
+  background: url("Beckham.jpg") center/cover no-repeat;
+  backdrop-filter: blur(15px);
+  border-radius: 18px;
+  box-shadow: 0 20px 50px #0004;
+}
+.glass-card3 {
+  background: url("Ronaldo.jpg") center/cover no-repeat;
+  backdrop-filter: blur(15px);
+  border-radius: 18px;
+  box-shadow: 0 20px 50px #0004;
+}
+
+.service-card:hover {
+  transform: perspective(800px)
+             rotateY(8deg)
+             rotateX(5deg)
+             translateY(-12px);
+  border-color: var(--accent);
+  box-shadow: 0 20px 45px #a855f733;
+}
+
+.service-icon {
+  font-size: 35px;
+  color: var(--accent);
+  margin-bottom: 25px;
+}
+
+.service-card h3 {
+  margin-bottom: 15px;
+}
+
+.service-card p {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+/* PROJECT SLIDER */
+
+.slider-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 25px;
+  perspective: 1200px;
+}
+
+.slider {
+  width: 700px;
+  height: 380px;
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.slide {
+  position: absolute;
+  width: 280px;
+  height: 340px;
+  top: 20px;
+  left: 50%;
+  padding: 20px;
+  border-radius: 18px;
+  background: #17172f;
+  border: 1px solid #39345f;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) scale(.65);
+  transition: .6s;
+}
+
+.slide.active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateZ(100px) scale(1);
+  z-index: 3;
+}
+
+.slide.prev {
+  opacity: .65;
+  transform: translateX(-125%) rotateY(35deg) scale(.8);
+  z-index: 2;
+}
+
+.slide.next {
+  opacity: .65;
+  transform: translateX(25%) rotateY(-35deg) scale(.8);
+  z-index: 2;
+}
+
+.project-visual {
+  height: 220px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 70px;
+  font-weight: 900;
+  margin-bottom: 20px;
+  background: url("Nirvana.jpg") center/cover no-repeat;
+}
+
+.project-two {
+  background: url("gnr.jpg") center/cover no-repeat;
+}
+
+.project-three {
+  background: url("metallica.jpg") center/cover no-repeat;
+}
+
+.project-four {
+  background: url("gd.jpg") center/cover no-repeat;
+}
+
+.slide p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.slider-arrow {
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  color: white;
+  background: #17172f;
+  cursor: pointer;
+  transition: .3s;
+  transform-style: preserve-3d;
+}
+
+.slider-arrow:hover {
+  background: var(--accent);
+  transform: perspective(400px)
+             rotateY(20deg)
+             rotateX(10deg)
+             translateZ(15px);
+  box-shadow: 0 10px 25px #a855f766;
+}
+
+/* CONTACT */
+
+.contact-card {
+  padding: 45px;
+  max-width: 650px;
+  margin: auto;
+  text-align: center;
+}
+
+.contact-card p {
+  color: var(--muted);
+  margin-bottom: 30px;
+  line-height: 1.8;
+}
+
+/* FOOTER */
+
+footer {
+  padding: 30px 8%;
+  text-align: center;
+  border-top: 1px solid #ffffff15;
+  color: #888;
+  font-size: 12px;
+  line-height: 2;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  .hero {
+    flex-direction: column;
+    text-align: center;
+    padding-top: 130px;
+  }
+
+  .hero-content {
+    width: 100%;
+  }
+
+  .hero-description {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-buttons {
+    justify-content: center;
+  }
+
+  .three-container {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: 100%;
+    height: 400px;
+    margin-top: 25px;
+  }
+
+  .service-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .navbar {
+    padding: 0 5%;
+  }
+
+  .menu-toggle {
+    display: block;
+    transition: transform .35s;
+  }
+
+  .menu-toggle.open {
+    transform: rotateY(180deg) rotateX(20deg);
+  }
+
+  .nav-menu {
+    position: absolute;
+    top: 80px;
+    left: 5%;
+    width: 90%;
+    padding: 25px;
+    background: #17172f;
+    border: 1px solid #ffffff20;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    opacity: 0;
+    visibility: hidden;
+    transform: perspective(700px) rotateX(-90deg);
+    transform-origin: top;
+    transition: .45s;
+  }
+
+  .nav-menu.open {
+    opacity: 1;
+    visibility: visible;
+    transform: perspective(700px) rotateX(0deg);
+  }
+
+  .hero h1 {
+    font-size: 43px;
+  }
+
+  .section {
+    padding: 80px 6%;
+  }
+
+  .section-heading h2 {
+    font-size: 35px;
+  }
+
+  .service-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .slider {
+    width: 100%;
+    height: 350px;
+  }
+
+  .slide {
+    width: 220px;
+    height: 310px;
+  }
+
+  .project-visual {
+    height: 190px;
+  }
+
+  .slider-wrapper {
+    gap: 8px;
+  }
+
+  .slider-arrow {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+  }
+
+  .three-container {
+    height: 300px;
+  }
+}
+
+</style>
+<body>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <a href="#home" class="logo">Charlie<span>Web Designer</span></a>
+
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+      ☰
+    </button>
+
+    <nav class="nav-menu" id="navMenu">
+      <a href="#home">Omah</a>
+      <a href="#about">Tentang Saya</a>
+      <a href="#services">Sepakbola</a>
+      <a href="#projects">Musik</a>
+      <a href="#contact">Kontak</a>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <p class="subtitle">Selamat Datang di website saya</p>
+      <h1>Creative Digital<br><span>sangat Berpengalaman</span></h1>
+      <p class="hero-description">
+        Bisa mengerjakan hampir semua program atau aplikasi desain.
+      </p>
+
+      <div class="hero-buttons">
+        <a href="#projects" class="button-3d primary">Musik Favorit</a>
+        <a href="#contact" class="button-3d secondary">Kontak</a>
+      </div>
+    </div>
+
+    <!-- Three.js Lamborghini -->
+    <div class="three-container" id="threeContainer">
+      <canvas id="threeCanvas"></canvas>
+    </div>
+
+    <div class="hero-label">
+      <span>milik</span> Charles "Charlie" Lubis
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="section" id="about">
+    <div class="section-heading">
+      <p class="subtitle">Siapa saya?</p>
+      <h2>Tentang<span>Saya</span></h2>
+    </div>
+
+    <div class="about-card glass-card">
+      <h3>Creative Designer & Developer</h3>
+      <p>
+        Saya adalah seorang desainer kreatif dan pengembang web dengan pengalaman luas 
+        dalam menciptakan solusi digital yang inovatif. 
+        Saya memiliki keahlian dalam desain grafis, pengembangan web, 
+        dan pengalaman pengguna (UX), 
+        serta mampu menggabungkan kreativitas dengan teknologi 
+        untuk menghasilkan karya yang menarik dan fungsional.
+      </p>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section class="section" id="services">
+    <div class="section-heading">
+      <p class="subtitle">Pemain idola</p>
+      <h2>Sepak <span>Bola</span></h2>
+    </div>
+
+    <div class="service-grid">
+      <div class="service-card glass-card1">
+        <div class="service-icon">✦</div>
+        <h3>Alessandro Del Piero
+        </h3>
+        <p>Pemain sepak bola terkenal dari Italia yang meraih juara Piala Dunia 2006.</p>
+      </div>
+
+      <div class="service-card glass-card2">
+        <div class="service-icon">◈</div>
+        <h3>David Beckham</h3>
+        <p>Salah satu pemain sepak bola terkenal dari Inggris yang meraih juara Tournoi de France 1998.</p>
+      </div>
+
+      <div class="service-card glass-card3">
+        <div class="service-icon">⌘</div>
+        <h3>Ronaldo Luiz Nazario de Lima</h3>
+        <p>Pemain sepak bola terkenal dari Brasil yang meraih juara Piala Dunia 2002.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects -->
+  <section class="section" id="projects">
+    <div class="section-heading">
+      <p class="subtitle">Musik Favorit</p>
+      <h2>Band<span>Favorit</span></h2>
+    </div>
+
+    <div class="slider-wrapper">
+      <button class="slider-arrow" id="prevBtn" aria-label="Previous project">
+        &#10094;
+      </button>
+
+      <div class="slider" id="slider">
+        <div class="slide active">
+          <div class="project-visual project-one"></div>
+          <h3>Nirvana</h3>
+          <p>Band beraliran Grunge yang paling sukses sepanjang masa.</p>
+        </div>
+
+        <div class="slide">
+          <div class="project-visual project-two"></div>
+          <h3>Guns N' Roses</h3>
+          <p>Band beraliran Hard Rock yang ikonik sepanjang masa.</p>
+        </div>
+
+        <div class="slide">
+          <div class="project-visual project-three"></div>
+          <h3>Metallica</h3>
+          <p>Band beraliran Metal yang paling laris sepanjang masa.</p>
+        </div>
+
+        <div class="slide">
+          <div class="project-visual project-four"></div>
+          <h3>Green Day</h3>
+          <p>Band beraliran Punk yang paling terkenal sepanjang masa.</p>
+        </div>
+      </div>
+
+      <button class="slider-arrow" id="nextBtn" aria-label="Next project">
+        &#10095;
+      </button>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="section contact-section" id="contact">
+    <div class="section-heading">
+      <p class="subtitle">Ini website</p>
+      <h2>Hanya Sekedar <span>Hobi saja</span></h2>
+    </div>
+
+    <div class="contact-card glass-card">
+      <p>Saya bisa membuat website dari nol menggunakan HTML, CSS, dan JavaScript.</p>
+      <a href="mailto:hello@example.com" class="button-3d primary">
+        Pesan
+      </a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2026 Charlie Lubis. Asli tanpa campur tangan orang lain.</p>
+    <p>Desain Charlie Lubis</p>
+  </footer>
+
+  <script src="script.js"></script>
+  
+  <script>
+  
+/* =====================================
+   THREE.JS - LAMBORGHINI STYLE 3D CAR
+===================================== */
+
+const canvas = document.getElementById("threeCanvas");
+const container = document.getElementById("threeContainer");
+
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+  40,
+  container.clientWidth / container.clientHeight,
+  0.1,
+  1000
+);
+
+camera.position.set(3.8, 2.5, 8.5);
+camera.lookAt(0, 0.4, 0);
+
+const renderer = new THREE.WebGLRenderer({
+  canvas: canvas,
+  antialias: true,
+  alpha: true
+});
+
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(container.clientWidth, container.clientHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputEncoding = THREE.sRGBEncoding;
+
+/* LIGHTING */
+
+const ambientLight = new THREE.AmbientLight(0xffffff, 1.2);
+scene.add(ambientLight);
+
+const mainLight = new THREE.DirectionalLight(0xffffff, 2.5);
+mainLight.position.set(5, 8, 5);
+mainLight.castShadow = true;
+scene.add(mainLight);
+
+const purpleLight = new THREE.PointLight(0x9944ff, 3, 12);
+purpleLight.position.set(-4, 2, -3);
+scene.add(purpleLight);
+
+const blueLight = new THREE.PointLight(0x2266ff, 2, 12);
+blueLight.position.set(4, 1, -4);
+scene.add(blueLight);
+
+/* MATERIALS */
+
+const yellowPaint = new THREE.MeshStandardMaterial({
+  color: 0xffd500,
+  metalness: 0.75,
+  roughness: 0.23
+});
+
+const blackMaterial = new THREE.MeshStandardMaterial({
+  color: 0x08080a,
+  metalness: 0.4,
+  roughness: 0.3
+});
+
+const glassMaterial = new THREE.MeshPhysicalMaterial({
+  color: 0x101b2c,
+  metalness: 0.5,
+  roughness: 0.12,
+  transparent: true,
+  opacity: 0.85
+});
+
+const metalMaterial = new THREE.MeshStandardMaterial({
+  color: 0xbfc7d5,
+  metalness: 0.95,
+  roughness: 0.18
+});
+
+const headlightMaterial = new THREE.MeshBasicMaterial({
+  color: 0xffffff
+});
+
+const tailLightMaterial = new THREE.MeshBasicMaterial({
+  color: 0xff001e
+});
+
+/* CAR GROUP */
+
+const car = new THREE.Group();
+scene.add(car);
+
+/* HELPER: BOX */
+
+function makeBox(parent, width, height, depth, material, x, y, z) {
+  const geometry = new THREE.BoxGeometry(width, height, depth);
+  const mesh = new THREE.Mesh(geometry, material);
+
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+
+  parent.add(mesh);
+  return mesh;
+}
+
+/* MAIN CAR BODY */
+
+const bodyShape = new THREE.Shape();
+
+bodyShape.moveTo(-2.2, 0.2);
+bodyShape.lineTo(-2.0, 0.65);
+bodyShape.lineTo(-1.45, 0.82);
+bodyShape.lineTo(-0.95, 1.12);
+bodyShape.lineTo(0.3, 1.12);
+bodyShape.lineTo(0.85, 0.9);
+bodyShape.lineTo(1.6, 0.78);
+bodyShape.lineTo(2.1, 0.55);
+bodyShape.lineTo(2.25, 0.2);
+bodyShape.lineTo(2.0, 0.05);
+bodyShape.lineTo(-2.0, 0.05);
+bodyShape.lineTo(-2.2, 0.2);
+
+const bodyGeometry = new THREE.ExtrudeGeometry(bodyShape, {
+  depth: 1.25,
+  bevelEnabled: true,
+  bevelSegments: 3,
+  steps: 1,
+  bevelSize: 0.07,
+  bevelThickness: 0.08
+});
+
+const body = new THREE.Mesh(bodyGeometry, yellowPaint);
+body.position.z = -0.625;
+body.castShadow = true;
+body.receiveShadow = true;
+car.add(body);
+
+/* CABIN */
+
+const cabinShape = new THREE.Shape();
+
+cabinShape.moveTo(-1.0, 0);
+cabinShape.lineTo(-0.55, 0.62);
+cabinShape.lineTo(0.3, 0.62);
+cabinShape.lineTo(0.8, 0);
+cabinShape.lineTo(-1.0, 0);
+
+const cabinGeometry = new THREE.ExtrudeGeometry(cabinShape, {
+  depth: 1.0,
+  bevelEnabled: true,
+  bevelSegments: 3,
+  bevelSize: 0.035,
+  bevelThickness: 0.04
+});
+
+const cabin = new THREE.Mesh(cabinGeometry, glassMaterial);
+cabin.position.set(0, 1.05, -0.5);
+cabin.castShadow = true;
+car.add(cabin);
+
+/* ROOF */
+
+makeBox(car, 0.75, 0.08, 0.95, yellowPaint, -0.15, 1.68, 0);
+
+/* FRONT HOOD */
+
+const hood = makeBox(
+  car, 1.05, 0.12, 1.2,
+  yellowPaint, 1.55, 0.72, 0
+);
+
+hood.rotation.z = -0.04;
+
+/* REAR ENGINE COVER */
+
+makeBox(
+  car, 0.65, 0.1, 1.2,
+  yellowPaint, -1.45, 0.85, 0
+);
+
+/* FRONT BUMPER */
+
+makeBox(
+  car, 0.25, 0.2, 1.35,
+  blackMaterial, 2.15, 0.24, 0
+);
+
+/* REAR BUMPER */
+
+makeBox(
+  car, 0.25, 0.2, 1.35,
+  blackMaterial, -2.15, 0.25, 0
+);
+
+/* FRONT SPLITTER */
+
+makeBox(
+  car, 0.4, 0.07, 1.6,
+  blackMaterial, 2.2, 0.1, 0
+);
+
+/* SIDE SKIRTS */
+
+makeBox(
+  car, 2.4, 0.12, 0.12,
+  blackMaterial, 0, 0.2, 0.66
+);
+
+makeBox(
+  car, 2.4, 0.12, 0.12,
+  blackMaterial, 0, 0.2, -0.66
+);
+
+/* WHEELS */
+
+function createWheel(x, z) {
+  const wheel = new THREE.Group();
+
+  const tireGeometry = new THREE.CylinderGeometry(
+    0.43, 0.43, 0.25, 32
+  );
+
+  const tire = new THREE.Mesh(tireGeometry, blackMaterial);
+  tire.rotation.x = Math.PI / 2;
+  tire.castShadow = true;
+  wheel.add(tire);
+
+  const rimGeometry = new THREE.CylinderGeometry(
+    0.25, 0.25, 0.27, 32
+  );
+
+  const rim = new THREE.Mesh(rimGeometry, metalMaterial);
+  rim.rotation.x = Math.PI / 2;
+  wheel.add(rim);
+
+  const centerGeometry = new THREE.CylinderGeometry(
+    0.09, 0.09, 0.29, 24
+  );
+
+  const center = new THREE.Mesh(centerGeometry, blackMaterial);
+  center.rotation.x = Math.PI / 2;
+  wheel.add(center);
+
+  /* Rim spokes */
+
+  for (let i = 0; i < 10; i++) {
+    const angle = (i / 10) * Math.PI * 2;
+
+    const spoke = makeBox(
+      wheel, 0.035, 0.32, 0.035,
+      metalMaterial,
+      Math.sin(angle) * 0.13,
+      Math.cos(angle) * 0.13,
+      0.15
+    );
+
+    spoke.rotation.z = -angle;
+  }
+
+  wheel.position.set(x, 0.43, z);
+  car.add(wheel);
+
+  return wheel;
+}
+
+const wheels = [
+  createWheel(-1.35, 0.67),
+  createWheel(-1.35, -0.67),
+  createWheel(1.35, 0.67),
+  createWheel(1.35, -0.67)
+];
+
+/* HEADLIGHTS */
+
+makeBox(
+  car, 0.12, 0.1, 0.38,
+  headlightMaterial, 2.0, 0.65, 0.42
+);
+
+makeBox(
+  car, 0.12, 0.1, 0.38,
+  headlightMaterial, 2.0, 0.65, -0.42
+);
+
+/* TAIL LIGHTS */
+
+makeBox(
+  car, 0.08, 0.12, 0.4,
+  tailLightMaterial, -2.0, 0.62, 0.42
+);
+
+makeBox(
+  car, 0.08, 0.12, 0.4,
+  tailLightMaterial, -2.0, 0.62, -0.42
+);
+
+/* REAR SPOILER */
+
+makeBox(
+  car, 0.12, 0.3, 1.1,
+  blackMaterial, -1.85, 1.05, 0
+);
+
+makeBox(
+  car, 0.45, 0.08, 1.5,
+  blackMaterial, -1.85, 1.23, 0
+);
+
+/* SIDE MIRRORS */
+
+makeBox(
+  car, 0.3, 0.1, 0.22,
+  yellowPaint, 0.35, 1.05, 0.72
+);
+
+makeBox(
+  car, 0.3, 0.1, 0.22,
+  yellowPaint, 0.35, 1.05, -0.72
+);
+
+/* FLOOR SHADOW */
+
+const floorGeometry = new THREE.CircleGeometry(3.5, 64);
+
+const floorMaterial = new THREE.MeshBasicMaterial({
+  color: 0x171342,
+  transparent: true,
+  opacity: 0.4
+});
+
+const floor = new THREE.Mesh(floorGeometry, floorMaterial);
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = -0.04;
+car.add(floor);
+
+/* CAR POSITION */
+
+car.scale.set(0.85, 0.85, 0.85);
+car.rotation.y = -0.35;
+
+/* MOUSE MOVEMENT */
+
+let mouseX = 0;
+let mouseY = 0;
+
+container.addEventListener("mousemove", (event) => {
+  const rect = container.getBoundingClientRect();
+
+  mouseX = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+  mouseY = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+});
+
+container.addEventListener("mouseleave", () => {
+  mouseX = 0;
+  mouseY = 0;
+});
+
+/* ANIMATION */
+
+const clock = new THREE.Clock();
+
+function animateCar() {
+  requestAnimationFrame(animateCar);
+
+  const time = clock.getElapsedTime();
+
+  car.rotation.y += (mouseX * 0.45 - car.rotation.y + 0.35) * 0.025;
+  car.rotation.x += (-mouseY * 0.08 - car.rotation.x) * 0.025;
+
+  car.position.y = Math.sin(time * 1.5) * 0.05;
+
+  wheels.forEach((wheel) => {
+    wheel.rotation.x = 0;
+  });
+
+  renderer.render(scene, camera);
+}
+
+animateCar();
+
+/* RESPONSIVE RESIZE */
+
+function resizeCarScene() {
+  const width = container.clientWidth;
+  const height = container.clientHeight;
+
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(width, height);
+}
+
+window.addEventListener("resize", resizeCarScene);
+
+if (typeof ResizeObserver !== "undefined") {
+  const resizeObserver = new ResizeObserver(resizeCarScene);
+  resizeObserver.observe(container);
+}
+
+
+/* =====================================
+   MOBILE 3D MENU
+===================================== */
+
+const menuToggle = document.getElementById("menuToggle");
+const navMenu = document.getElementById("navMenu");
+
+menuToggle.addEventListener("click", () => {
+  navMenu.classList.toggle("open");
+  menuToggle.classList.toggle("open");
+});
+
+document.querySelectorAll(".nav-menu a").forEach((link) => {
+  link.addEventListener("click", () => {
+    navMenu.classList.remove("open");
+    menuToggle.classList.remove("open");
+  });
+});
+
+
+/* =====================================
+   3D COVERFLOW SLIDER
+===================================== */
+
+const slides = document.querySelectorAll(".slide");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+let currentSlide = 0;
+
+function updateSlider() {
+  slides.forEach((slide, index) => {
+    slide.classList.remove("active", "prev", "next");
+
+    if (index === currentSlide) {
+      slide.classList.add("active");
+    } else if (
+      index === (currentSlide - 1 + slides.length) % slides.length
+    ) {
+      slide.classList.add("prev");
+    } else if (
+      index === (currentSlide + 1) % slides.length
+    ) {
+      slide.classList.add("next");
+    }
+  });
+}
+
+nextBtn.addEventListener("click", () => {
+  currentSlide = (currentSlide + 1) % slides.length;
+  updateSlider();
+});
+
+prevBtn.addEventListener("click", () => {
+  currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+  updateSlider();
+});
+
+updateSlider();
+
+
+/* =====================================
+   SCROLL REVEAL
+===================================== */
+
+const revealElements = document.querySelectorAll(
+  ".section-heading, .glass-card, .service-card"
+);
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("visible");
+    }
+  });
+}, {
+  threshold: 0.15
+});
+
+revealElements.forEach((element) => {
+  element.classList.add("reveal");
+  observer.observe(element);
+});
+
+
+/* =====================================
+   ACTIVE NAVIGATION
+===================================== */
+
+const sections = document.querySelectorAll("section[id]");
+const navLinks = document.querySelectorAll(".nav-menu a");
+
+window.addEventListener("scroll", () => {
+  let current = "";
+
+  sections.forEach((section) => {
+    const sectionTop = section.offsetTop - 150;
+
+    if (window.scrollY >= sectionTop) {
+      current = section.getAttribute("id");
+    }
+  });
+
+  navLinks.forEach((link) => {
+    link.classList.toggle(
+      "active",
+      link.getAttribute("href") === "#" + current
+    );
+  });
+});
+
+  </script>
+</body>
+</html>
